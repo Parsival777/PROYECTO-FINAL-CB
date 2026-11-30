@@ -121,87 +121,11 @@ if not os.path.exists(DATABASE):
 
 
 # Templates
-LOGIN_TEMPLATE = '''
-<!DOCTYPE html>
-<html>
-<head><title>Login - Tecmi Health</title></head>
-<body>
-    <h1>Iniciar Sesión - Tecmi Health</h1>
-    {% if error %}<p style="color:red">{{ error }}</p>{% endif %}
-    <form method="post">
-        <label>Usuario: <input type="text" name="username" required></label><br><br>
-        <label>Contraseña: <input type="password" name="password" required></label><br><br>
-        <button type="submit">Entrar</button>
-    </form>
-    <p>Demostración SQL Injection: <a href="/search">Buscar productos</a></p>
-</body>
-</html>
-'''
+LOGIN_TEMPLATE = open('templates/login.html', encoding='utf-8').read()
 
-SEARCH_TEMPLATE = '''
-<!DOCTYPE html>
-<html>
-<head><title>Buscar Productos</title></head>
-<body>
-    <h1>Buscar Productos</h1>
-    <form method="get">
-        <input type="text" name="q" value="{{ query }}" placeholder="Buscar productos...">
-        <button type="submit">Buscar</button>
-    </form>
-    {% if results %}
-    <h2>Resultados:</h2>
-    <table border="1">
-        <tr><th>ID</th><th>Nombre</th><th>Descripción</th><th>Precio</th></tr>
-        {% for p in results %}
-        <tr>
-            <td>{{ p[0] }}</td>
-            <td>{{ p[1] }}</td>
-            <td>{{ p[2] | safe }}</td>
-            <td>${{ p[3] }}</td>
-        </tr>
-        {% endfor %}
-    </table>
-    {% endif %}
-    <p><a href="/login">Volver al login</a></p>
-    <p><a href="/profile">Ver mi perfil</a></p>
-</body>
-</html>
-'''
+SEARCH_TEMPLATE = open('templates/search.html', encoding='utf-8').read()
 
-PROFILE_TEMPLATE = '''
-<!DOCTYPE html>
-<html>
-<head><title>Mi Perfil</title></head>
-<body>
-    <h1>Mi Perfil</h1>
-    <p>Bienvenido, {{ username }}!</p>
-    <table border="1">
-        <tr><th>Datos del Perfil</th><th>Valor</th></tr>
-        <tr><td>Nombre completo</td><td>{{ profile.full_name }}</td></tr>
-        <tr><td>Breve biografía</td><td>{{ profile.bio }}</td></tr>
-        <tr><td>Historial médico</td><td>{{ profile.medical_history }}</td></tr>
-        <tr><td>API Key</td><td>{{ api_key }}</td></tr>
-    </table>
-    <p><strong>Ver otros perfiles (IDOR):</strong></p>
-    <form method="get">
-        <input type="number" name="user_id" placeholder="ID de usuario">
-        <button type="submit">Ver perfil</button>
-    </form>
-    {% if other_profile %}
-    <h2>Perfil del usuario ID: {{ view_id }}</h2>
-    <table border="1">
-        <tr><th>Datos del Perfil</th><th>Valor</th></tr>
-        <tr><td>Nombre completo</td><td>{{ other_profile.full_name }}</td></tr>
-        <tr><td>Breve biografía</td><td>{{ other_profile.bio }}</td></tr>
-        <tr><td>Historial médico</td><td>{{ other_profile.medical_history }}</td></tr>
-        <tr><td>API Key</td><td>{{ other_api_key }}</td></tr>
-    </table>
-    {% endif %}
-    <p><a href="/search">Buscar productos</a></p>
-    <p><a href="/logout">Cerrar sesión</a></p>
-</body>
-</html>
-'''
+PROFILE_TEMPLATE = open('templates/profile.html', encoding='utf-8').read()
 
 
 @app.route('/')
@@ -289,7 +213,8 @@ def profile():
         cursor.execute('SELECT * FROM user_profiles WHERE user_id = ?', (view_id,))
         other_profile = cursor.fetchone()
         cursor.execute('SELECT api_key FROM users WHERE id = ?', (view_id,))
-        other_api_key = cursor.fetchone()[0] if cursor.fetchone() else None
+        result = cursor.fetchone()
+        other_api_key = result[0] if result else None
     
     return render_template_string(
         PROFILE_TEMPLATE,

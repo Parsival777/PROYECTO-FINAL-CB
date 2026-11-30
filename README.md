@@ -53,11 +53,19 @@ Este laboratorio está diseñado para cumplir con todos los requisitos del proye
 │   ├── lab_app.db         # Base de datos vulnerable
 │   └── lab_app_secure.db  # Base de datos segura
 │
+├── src/templates/          # Templates HTML modernos
+│   ├── login.html         # Página de login con banner temático
+│   ├── search.html        # Buscador con payload testing
+│   └── profile.html       # Perfil de usuario con IDOR demo
+│
+├── src/static/             # Archivos estáticos
+│   └── style.css          # Estilos CSS modernos y responsivos
+│
 ├── config/                # Configuraciones
 │   └── nginx.conf         # Nginx reverse proxy hardened
 │
 ├── tests/                 # Pruebas automatizadas
-│   └── test_exploits.py   # Suite de pruebas (8 pruebas)
+│   └── test_exploits.py   # Suite de pruebas (7 pruebas esenciales)
 │
 ├── docs/                  # Documentación técnica
 │   ├── INCIDENT_RESPONSE.md  # Plan de respuesta a incidentes (5 etapas)

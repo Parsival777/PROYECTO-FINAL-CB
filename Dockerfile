@@ -11,7 +11,9 @@ COPY src/security_fixes.py .
 
 EXPOSE 5000 5001
 
+# Healthcheck flexible - verifica que al menos un Puerto responda
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD python -c "import requests; requests.get('http://localhost:5000/')"
+    CMD python -c "import requests; r1=requests.get('http://localhost:5000/', timeout=3); r2=requests.get('http://localhost:5001/', timeout=3); exit(0 if r1.status_code or r2.status_code else 1)"
 
+# Default ejecuta app vulnerable; usar 'command: python app_secure.py' en docker-compose para seguridad
 CMD ["python", "app.py"]
