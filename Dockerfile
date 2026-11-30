@@ -8,6 +8,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src/app.py .
 COPY src/app_secure.py .
 COPY src/security_fixes.py .
+COPY templates/ ./templates/
 
 EXPOSE 5000 5001
 

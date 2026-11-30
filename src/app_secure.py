@@ -205,11 +205,12 @@ def admin_required(f):
     return decorated_function
 
 
-LOGIN_TEMPLATE = open('templates/login.html', encoding='utf-8').read()
+# Templates - ruta desde WORKDIR /app donde se copian los archivos
+LOGIN_TEMPLATE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates', 'login.html'), encoding='utf-8').read()
 
-SEARCH_TEMPLATE = open('templates/search.html', encoding='utf-8').read()
+SEARCH_TEMPLATE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates', 'search.html'), encoding='utf-8').read()
 
-PROFILE_TEMPLATE = open('templates/profile.html', encoding='utf-8').read()
+PROFILE_TEMPLATE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates', 'profile.html'), encoding='utf-8').read()
 
 
 @app.route('/')
