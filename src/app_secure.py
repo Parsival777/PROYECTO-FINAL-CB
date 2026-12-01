@@ -206,11 +206,16 @@ def admin_required(f):
 
 
 # Templates - ruta desde WORKDIR /app donde se copian los archivos
-LOGIN_TEMPLATE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates', 'login.html'), encoding='utf-8').read()
+_HERE = os.path.dirname(os.path.abspath(__file__))
+TEMPLATES_DIR = (
+    os.path.join(_HERE, 'templates')
+    if os.path.isdir(os.path.join(_HERE, 'templates'))
+    else os.path.abspath(os.path.join(_HERE, '..', 'templates'))
+)
 
-SEARCH_TEMPLATE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates', 'search.html'), encoding='utf-8').read()
-
-PROFILE_TEMPLATE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates', 'profile.html'), encoding='utf-8').read()
+LOGIN_TEMPLATE = open(os.path.join(TEMPLATES_DIR, 'login.html'), encoding='utf-8').read()
+SEARCH_TEMPLATE = open(os.path.join(TEMPLATES_DIR, 'search.html'), encoding='utf-8').read()
+PROFILE_TEMPLATE = open(os.path.join(TEMPLATES_DIR, 'profile.html'), encoding='utf-8').read()
 
 
 @app.route('/')
