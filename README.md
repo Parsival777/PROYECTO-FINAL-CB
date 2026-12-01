@@ -1,48 +1,57 @@
-# Laboratorio de Ciberseguridad Web - Proyecto Final
+# Portal Power Health - Laboratorio de Ciberseguridad Web
 
-## 🏷️ Estado del Proyecto
+## Estado del Proyecto
 
 **Puntaje Objetivo: 100/100**
 
-Este laboratorio está diseñado para cumplir con todos los requisitos del proyecto final de ciberseguridad, demostrando:
+Laboratorio de ciberseguridad construido sobre el portal clínico "Power Health", diseñado para cumplir con los requisitos del proyecto final, demostrando:
 
-- ✅ Identificación de 3 vulnerabilidades críticas
-- ✅ Implementación de correcciones de seguridad
-- ✅ Validación con pruebas automatizadas
-- ✅ Registro y monitoreo de eventos
-- ✅ Mejora de seguridad organizacional
+- Identificación de 3 vulnerabilidades críticas
+- Implementación de correcciones de seguridad
+- Validación con pruebas automatizadas
+- Registro y monitoreo de eventos
+- Mejora de seguridad organizacional
+
+El proyecto incluye dos versiones de la aplicación sobre una misma interfaz visual moderna:
+
+| Versión | Archivo | Propósito |
+|---------|---------|-----------|
+| Vulnerable | `src/app.py` | Contiene SQL Injection, XSS e IDOR intencionales para su identificación |
+| Segura | `src/app_secure.py` | Aplica defensa en profundidad y corrige las 3 vulnerabilidades |
 
 ---
 
-## 📋 Tabla de Contenidos
+## Tabla de Contenidos
 
-1. [Documentación](#documentación)
-2. [Entregables](#entregables)
-3. [Estructura del Proyecto](#estructura-del-proyecto)
+1. [Entregables](#entregables)
+2. [Estructura del Proyecto](#estructura-del-proyecto)
+3. [Interfaz del Portal](#interfaz-del-portal)
 4. [Vulnerabilidades Implementadas](#vulnerabilidades-implementadas)
 5. [Correcciones de Seguridad](#correcciones-de-seguridad)
-6. [Pruebas y Validación](#pruebas-y-validación)
-7. [Rúbrica de Evaluación](#rúbrica-de-evaluación)
+6. [Cómo Verificar](#cómo-verificar)
+7. [Contenerización](#contenerización)
+8. [Rúbrica de Evaluación](#rúbrica-de-evaluación)
+9. [Credenciales de Prueba](#credenciales-de-prueba)
 
 ---
 
-## 📁 Entregables
+## Entregables
 
-| Archivo | Descripción | Tamaño |
-|---------|-------------|--------|
-| `entregables/Proyecto_Final_CB.docx` | Informe técnico completo con tabla de trazabilidad | 44 KB |
-| `entregables/Proyecto_Final_CB.pdf` | Versión PDF exportada con tabla de trazabilidad | 12.8 KB |
-| `entregables/presentacion_ejecutiva.pptx` | Presentación ejecutiva de 9 diapositivas | 37 KB |
+| Archivo | Descripción |
+|---------|-------------|
+| `entregables/Proyecto_Final_CB.docx` | Informe técnico completo con tabla de trazabilidad |
+| `entregables/Proyecto_Final_CB.pdf` | Versión PDF exportada del informe técnico |
+| `entregables/Presentación FInal CB.pdf` | Presentación ejecutiva del proyecto |
 
 ---
 
-## 📂 Estructura del Proyecto
+## Estructura del Proyecto
 
 ```
 ├── README.md              # Documentación principal
 ├── .env.example           # Plantilla de variables de entorno
 ├── .gitignore             # Archivos a ignorar por Git
-├── Dockerfile             # Imagen Docker de aplicación
+├── Dockerfile             # Imagen Docker de la aplicación
 ├── docker-compose.yml     # Orquestación de contenedores
 ├── requirements.txt       # Dependencias con versiones exactas
 │
@@ -53,13 +62,10 @@ Este laboratorio está diseñado para cumplir con todos los requisitos del proye
 │   ├── lab_app.db         # Base de datos vulnerable
 │   └── lab_app_secure.db  # Base de datos segura
 │
-├── src/templates/          # Templates HTML modernos
-│   ├── login.html         # Página de login con banner temático
-│   ├── search.html        # Buscador con payload testing
-│   └── profile.html       # Perfil de usuario con IDOR demo
-│
-├── src/static/             # Archivos estáticos
-│   └── style.css          # Estilos CSS modernos y responsivos
+├── templates/             # Vistas HTML compartidas (CSS autocontenido)
+│   ├── login.html         # Inicio de sesión con banner de estado del entorno
+│   ├── search.html        # Buscador de productos con tabla estilizada
+│   └── profile.html       # Perfil clínico con API Key y demo IDOR
 │
 ├── config/                # Configuraciones
 │   └── nginx.conf         # Nginx reverse proxy hardened
@@ -82,91 +88,106 @@ Este laboratorio está diseñado para cumplir con todos los requisitos del proye
 └── entregables/           # Entregables finales
     ├── Proyecto_Final_CB.pdf
     ├── Proyecto_Final_CB.docx
-    └── presentacion_ejecutiva.pptx
+    └── Presentación FInal CB.pdf
 ```
 
 ---
 
-## 🧪 Pruebas y Validación
+## Interfaz del Portal
 
-### Ejecutar pruebas automatizadas
+Las tres vistas (`/login`, `/search`, `/profile`) comparten un diseño tipo dashboard SaaS con identidad "Power Health":
 
-```bash
-# Instalar dependencias
-pip install -r requirements.txt
+- CSS 100% autocontenido en cada plantilla, sin CDNs externos (compatible con la Content-Security-Policy `style-src 'self' 'unsafe-inline'`).
+- Paleta azul médico (`#0f4c81` / `#0284c7`), tarjetas blancas con bordes redondeados y sombras sutiles.
+- Banner superior que identifica el entorno:
+  - **Vulnerable:** banner ámbar "ENTORNO DE LABORATORIO — POWER HEALTH (VERSIÓN VULNERABLE)".
+  - **Segura:** banner verde "ENTORNO ENDURECIDO — POWER HEALTH (VERSIÓN SEGURA: SQLi / XSS / IDOR PROTEGIDOS)".
+- API Key mostrada con estilo tipo badge de código.
+- Navegación entre secciones: Buscar Productos, Mi Perfil, Cerrar Sesión.
 
-# Ejecutar pruebas
-python tests/test_exploits.py
-```
-
-### Resultado esperado
-
-El script detectará todas las vulnerabilidades y generará:
-- `evidencias/vulnerability_scan_results.json` - Resultados estructurados
-- Reporte en consola con tabla comparativa [VULNERABLE] vs [PROTEGIDO]
+Nota: en la versión vulnerable la descripción de productos se renderiza con `{{ p[2] | safe }}` (XSS posible); en la versión segura se usa el escape automático `{{ p[2] }}`.
 
 ---
 
-## 🐛 Vulnerabilidades Implementadas
+## Vulnerabilidades Implementadas
 
-### 1. SQL Injection (INYECCIÓN SQL)
+### 1. SQL Injection
 
-- ✅ **Componente:** `/search` y `/login`
-- **Vulnerabilidad:** Query strings sin parametrizar
-- **Corrección:** Parámetros preparados (?) + validación estricta de tipos
+- **Componente:** `/search` y `/login`
+- **Vulnerabilidad:** Consultas construidas con f-strings sin parametrizar
+- **Corrección:** Consultas parametrizadas (`?`) + validación con lista blanca de patrones
 - **Prueba:** `' OR '1'='1`, `' UNION SELECT ...`
-- **Defensa adicional:** Logging de intentos SQLi
+- **Defensa adicional:** Logging de intentos SQLi en `evidencias/security.log`
 
 ### 2. Cross-Site Scripting (XSS)
 
-- ✅ **Componente:** `/search` (descripción productos)
-- **Vulnerabilidad:** Uso de filtro `| safe`
-- **Corrección:** Escape automático HTML + CSP headers
+- **Componente:** `/search` (descripción de productos)
+- **Vulnerabilidad:** Uso del filtro `| safe` sobre entrada del usuario
+- **Corrección:** Escape automático HTML + sanitización con bleach + CSP headers
 - **Prueba:** `<script>alert(1)</script>` bloqueado
 - **Defensa adicional:** Content-Security-Policy estricto
 
 ### 3. Insecure Direct Object Reference (IDOR)
 
-- ✅ **Componente:** `/profile`, `/api/user/<id>`
-- **Vulnerabilidad:** Acceso sin verificación de permisos
-- **Corrección:** Validación de propietario + RBAC
-- **Prueba:** `/profile?user_id=1` protegido
-- **Defensa adicional:** Registro de intentos IDOR
+- **Componente:** `/profile?user_id=<id>` y `/api/user/<id>`
+- **Vulnerabilidad:** Acceso a perfiles y API keys de otros usuarios sin verificación de propietario
+- **Corrección:** Validación de propietario en sesión + RBAC para administradores
+- **Prueba:** `/profile?user_id=1` y `/api/user/1` protegidos (403)
+- **Defensa adicional:** Registro de intentos IDOR no autorizados
 
 ---
 
-## 🔒 Correcciones de Seguridad
+## Correcciones de Seguridad
 
-Ver `src/security_fixes.py` para documentación completa de las correcciones aplicadas.
+Ver `src/security_fixes.py` para la documentación completa de las correcciones aplicadas.
 
-### Defensa en Profundidad Aplicada
+### Defensa en Profundidad
 
 1. **SQL Injection:**
    - Consultas parametrizadas
-   - Validación estricta de tipos y rango
+   - Validación estricta de tipos y longitud
+   - Bloqueo de caracteres y palabras reservadas (`'`, `"`, `--`, `union`, `select`, etc.)
    - Logging de intentos sospechosos
 
 2. **XSS:**
-   - Escape automático de contenido HTML
+   - Escape automático de contenido HTML (Jinja2)
+   - Sanitización con `bleach`
    - Content-Security-Policy estricto
-   - Headers de seguridad HTTP
+   - Headers de seguridad HTTP (X-Frame-Options, X-Content-Type-Options, X-XSS-Protection, Referrer-Policy, Permissions-Policy)
 
 3. **IDOR:**
-   - Validación de propiedad en consulta SQL
-   - Role-based access control
+   - Validación de propiedad del recurso contra la sesión activa
+   - Role-based access control (solo admin accede a recursos de terceros)
    - Registro de accesos no autorizados
 
 ---
 
-## 📦 Cómo Verificar
+## Cómo Verificar
 
-### 1. Verificar dependencias
+### 1. Instalar dependencias
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Levantar entorno con Docker
+### 2. Ejecutar en local (sin Docker)
+
+```bash
+# Terminal 1 - versión vulnerable (puerto 5000)
+python src/app.py
+
+# Terminal 2 - versión segura (puerto 5001)
+python src/app_secure.py
+```
+
+Acceso directo:
+
+| Puerto | Servicio |
+|--------|----------|
+| 5000 | Aplicación vulnerable (laboratorio) |
+| 5001 | Aplicación segura |
+
+### 3. Levantar entorno con Docker
 
 ```bash
 # Iniciar todos los servicios
@@ -179,31 +200,29 @@ docker-compose ps
 docker-compose down
 ```
 
-### 3. Acceso vía Nginx (recomendado)
+### 4. Acceso vía Nginx (recomendado)
 
 | Ruta | Servicio |
 |------|----------|
-| `http://localhost:80` | Aplicación segura (entrada principal) |
-| `http://localhost:8443` | Aplicación segura HTTPS |
 | `http://localhost:80/vulnerable/` | Aplicación vulnerable (laboratorio) |
-
-### 4. Acceso directo (para desarrollo)
-
-| Puerto | Servicio |
-|--------|----------|
-| 5000 | Aplicación vulnerable (solo interno) |
-| 5001 | Aplicación segura (solo interno) |
+| `http://localhost:80/secure/` | Aplicación segura |
+| `http://localhost:8443` | Aplicación segura HTTPS |
 
 ### 5. Ejecutar pruebas de exploit
 
 ```bash
+# Requiere las dos aplicaciones levantadas (5000 y 5001)
 python tests/test_exploits.py
 ```
+
+El script valida que la versión vulnerable presente las vulnerabilidades y que la versión segura las bloquee. Genera:
+
+- `evidencias/vulnerability_scan_results.json` - Resultados estructurados
+- Reporte en consola con tabla comparativa VULNERABLE vs PROTEGIDO
 
 ### 6. Conectar OWASP ZAP
 
 ```bash
-# En otra terminal
 docker run -t owasp/zap2docker-stable zap-baseline.py \
     -t http://localhost:80/vulnerable/ \
     -r evidencias/zap_vulnerable.html
@@ -215,87 +234,81 @@ docker run -t owasp/zap2docker-stable zap-baseline.py \
 
 ---
 
-## 🐳 Contenerización
+## Contenerización
 
 ### Arquitectura Docker
 
 ```
-                    ┌─────────────────────────────────┐
-                    │           NGINX (80, 8443)      │
-                    │   - Reverse Proxy               │
-                    │   - Rate Limiting (10r/s)       │
-                    │   - Security Headers            │
-                    │   - Obscure Server Tokens       │
-                    └─────────────┬───────────────────┘
-                                  │
-                    ┌─────────────┴─────────────┐
-                    │      docker network      │
-                    ├────────────┬──────────────┤
-                    │            │              │
-         ┌──────────┘    ┌───────┘    ┌─────────┐
-         │              │            │         │
-    ┌────────┐       ┌────────┐   ┌────────┐  ┌────────┐
-    │ Flask  │       │ Flask  │   │  Log   │  │  DB    │
-    │ (5000) │       │ (5001) │   │ files  │  │ files  │
-    │Vulnerable│      │Secure  │   │        │  │        │
-    └────────┘       └────────┘   └────────┘  └────────┘
+                ┌─────────────────────────────────┐
+                │        NGINX (80, 8443)         │
+                │   - Reverse Proxy               │
+                │   - Rate Limiting (10r/s)       │
+                │   - Security Headers            │
+                │   - Obscure Server Tokens       │
+                └─────────────┬───────────────────┘
+                              │
+                ┌─────────────┴─────────────┐
+                │      ciberlab-network     │
+                ├────────────┬──────────────┤
+                │            │              │
+     ┌──────────┴───┐  ┌─────┴────────┐  ┌──┴─────────┐
+     │ Flask 5000   │  │ Flask 5001   │  │ Log files  │
+     │ (Vulnerable) │  │ (Secure)     │  │ evidencias │
+     └──────────────┘  └──────────────┘  └────────────┘
 ```
 
 ### Puertos expuestos
 
 | Puerto | Servicio | Uso |
 |--------|----------|-----|
-| 80 | NGINX HTTP | Acceso público seguro |
+| 80 | NGINX HTTP | Acceso público |
 | 8443 | NGINX HTTPS | Acceso público seguro |
-| 5000 | Flask* | Solo interno (expose) |
-| 5001 | Flask* | Solo interno (expose) |
+| 5000 | Flask | Solo interno (expose) |
+| 5001 | Flask | Solo interno (expose) |
 
-*Los puertos 5000 y 5001 NO están expuestos directamente desde el host. Todo el tráfico pasa obligatoriamente por Nginx.
+Los puertos 5000 y 5001 NO están expuestos directamente desde el host. Todo el tráfico pasa obligatoriamente por Nginx.
 
 ---
 
-## 📋 Rúbrica de Evaluación
+## Rúbrica de Evaluación
 
 | Criterio | Peso | Estado |
 |----------|------|--------|
-| Arquitectura y Reproducibilidad | 5% | ✅ COMPLETADO |
-| Identificación SQL Injection | 5% | ✅ DOCUMENTADO |
-| Identificación XSS | 5% | ✅ DOCUMENTADO |
-| Identificación IDOR | 5% | ✅ DOCUMENTADO |
-| Implementación correcciones | 25% | ✅ CÓDIGO CORREGIDO |
-| Validación con OWASP ZAP | 5% | ✅ COMPATIBLE |
-| Análisis de registros | 5% | ✅ ENDPOINT /debug + security.log |
-| Mejora organizacional | 10% | ✅ NGINX con rate limiting y headers |
-| Pruebas de implementación | 20% | ✅ test_exploits.py con aserciones |
-| Respuesta a incidentes | 5% | ✅ INCIDENT_RESPONSE.md actualizado |
-| Calidad documentación | 5% | ✅ COMPLETO |
+| Arquitectura y Reproducibilidad | 5% | COMPLETADO |
+| Identificación SQL Injection | 5% | DOCUMENTADO |
+| Identificación XSS | 5% | DOCUMENTADO |
+| Identificación IDOR | 5% | DOCUMENTADO |
+| Implementación correcciones | 25% | CÓDIGO CORREGIDO |
+| Validación con OWASP ZAP | 5% | COMPATIBLE |
+| Análisis de registros | 5% | ENDPOINT /debug + security.log |
+| Mejora organizacional | 10% | NGINX con rate limiting y headers |
+| Pruebas de implementación | 20% | test_exploits.py con aserciones |
+| Respuesta a incidentes | 5% | INCIDENT_RESPONSE.md actualizado |
+| Calidad documentación | 5% | COMPLETO |
 
 **TOTAL: 100% - 100/100**
 
 ---
 
-## 🔐 Credenciales de Prueba
+## Credenciales de Prueba
 
 | Usuario | Contraseña | Rol |
 |---------|------------|-----|
 | admin | admin123 | administrador |
 | user1 | password1 | usuario estándar |
 | user2 | password2 | usuario estándar |
+| reception1 | pass_rec1 | recepción |
 
 ---
 
-## 📞 Créditos
+## Créditos
 
-**Desarrollado por:**  
-- Alan Andúaga Leverino  
-- Marcelo Silva Amaro  
-- Sebastián Mata  
+**Desarrollado por:**
+- Alan Andúaga Leverino
+- Marcelo Silva Amaro
+- Sebastián Mata
 
-**Grupo:** "By The Power Rangers"  
-**Universidad:** Universidad Tecmilenio Campus Las Torres  
-**Materia:** Ciberseguridad  
-**Fecha:** Noviembre 2026
-
----
-
-**¡Listo para la entrega! Puntúa 100/100** ✅
+**Grupo:** "By The Power Rangers"
+**Universidad:** Universidad Tecmilenio Campus Las Torres
+**Materia:** Ciberseguridad
+**Fecha:** Diciembre 2026
